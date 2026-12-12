@@ -122,20 +122,12 @@
 
 </div>
 
-| Project | What it is |
-|:--|:--|
-| 🔐 [**CTF-Writeups**](https://github.com/notSUHA1B/CTF-Writeups) | Official writeups for my OVERPASS 2026 challenges — *CallMeMaybe, HollowVigil, Lodestar, Mockingbird, Parallax, TrustMeBro* |
-| 🌾 [**Food-Security-Jordan**](https://github.com/notSUHA1B/Food-Security-Jordan) | Bilingual (AR/EN) web app on crops, irrigation & plant diseases to support sustainable agriculture in Jordan |
 
 ---
 
-### `> ./stats --live`
+### `> ./snake --eat-contributions`
 
 <div align="center">
-
-<img src="https://streak-stats.demolab.com/?user=notSUHA1B&theme=dark&hide_border=true&background=0d1117&ring=9FEF00&fire=9FEF00&currStreakLabel=9FEF00&sideLabels=c9d1d9&dates=8b949e&currStreakNum=f0f6fc&sideNums=f0f6fc" alt="GitHub streak" width="80%"/>
-
-<br/><br/>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/notSUHA1B/notSUHA1B/output/github-contribution-grid-snake-dark.svg" />

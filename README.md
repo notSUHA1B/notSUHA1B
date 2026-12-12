@@ -16,15 +16,6 @@
 
 ### `> whoami`
 
-<img align="right" width="210" src="./assets/avatar.png" alt="Suhaib Telfah"/>
-
-- 🗡️ Offensive security person with a soft spot for **Active Directory** attack paths and **cryptography**
-- 🚩 Competing in CTFs since 2024, and writing challenges for **JCTF, JUCTF v2, ZUCTF v2 & OVERPASS 2026**
-- 🎤 Ex–Vice Chair & Technical Lead at **IEEE Jadara**, organized **JUCTF v2** and gave *Cybersecurity 101* workshops
-- 🤖 Recently got into AI × security at the **CBJ AI Hackathon** (fraud detection for Jordan's financial sector)
-
-<br clear="right"/>
-
 ```bash
 ┌──(suhaib㉿kali)-[~]
 └─$ cat about_me.json
@@ -39,6 +30,11 @@
   "fun_fact"  : "I write CTF challenges that make people suffer 😈"
 }
 ```
+
+- 🗡️ Offensive security person with a soft spot for **Active Directory** attack paths and **cryptography**
+- 🚩 Competing in CTFs since 2024, and writing challenges for **JCTF, JUCTF v2, ZUCTF v2 & OVERPASS 2026**
+- 🎤 Ex–Vice Chair & Technical Lead at **IEEE Jadara**, organized **JUCTF v2** and gave *Cybersecurity 101* workshops
+- 🤖 Recently got into AI × security at the **CBJ AI Hackathon** (fraud detection for Jordan's financial sector)
 
 ---
 

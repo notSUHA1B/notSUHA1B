@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320">
+  <defs>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#9FEF00" stroke-opacity="0.07" stroke-width="1"/>
+    </pattern>
+    <radialGradient id="glow" cx="50%" cy="45%" r="60%">
+      <stop offset="0" stop-color="#9FEF00" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#0d1117" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="scan" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9FEF00" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#9FEF00" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#9FEF00" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="frame"><rect width="1200" height="320" rx="18"/></clipPath>
+    <style>
+      .mono { font-family: 'JetBrains Mono','Fira Code','SF Mono',Menlo,Consolas,'DejaVu Sans Mono','Liberation Mono',monospace; }
+      .name { font-size: 76px; font-weight: 800; letter-spacing: 8px; }
+      .sub  { font-size: 22px; fill: #c9d1d9; letter-spacing: 2px; }
+      .cmd  { font-size: 20px; fill: #9FEF00; }
+      .dim  { font-size: 14px; fill: #9FEF00; fill-opacity: .45; }
+      .g1 { fill: #ff2a6d; opacity: .75; animation: g1 3.2s infinite steps(1); }
+      .g2 { fill: #05d9e8; opacity: .75; animation: g2 3.2s infinite steps(1); }
+      .main { fill: #f0f6fc; }
+      .cursor { animation: blink 1s infinite steps(1); }
+      .scanline { animation: scan 4.5s linear infinite; }
+      .typed { animation: type 3.5s steps(22) 0.4s both; }
+      .fade { animation: fade 1.2s ease-out 0.2s both; }
+      @keyframes blink { 50% { opacity: 0; } }
+      @keyframes scan { from { transform: translateY(-80px); } to { transform: translateY(340px); } }
+      @keyframes type { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+      @keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+      @keyframes g1 { 0%,86%,100% { transform: translate(0,0); } 88% { transform: translate(-5px,2px); } 92% { transform: translate(4px,-2px); } 96% { transform: translate(-2px,0); } }
+      @keyframes g2 { 0%,86%,100% { transform: translate(0,0); } 88% { transform: translate(5px,-2px); } 92% { transform: translate(-4px,2px); } 96% { transform: translate(2px,1px); } }
+    </style>
+  </defs>
+
+  <g clip-path="url(#frame)">
+    <rect width="1200" height="320" fill="#0d1117"/>
+    <rect width="1200" height="320" fill="url(#grid)"/>
+    <rect width="1200" height="320" fill="url(#glow)"/>
+
+    <!-- terminal title bar -->
+    <rect width="1200" height="38" fill="#161b22"/>
+    <circle cx="26" cy="19" r="7" fill="#ff5f57"/>
+    <circle cx="50" cy="19" r="7" fill="#febc2e"/>
+    <circle cx="74" cy="19" r="7" fill="#28c840"/>
+    <text x="600" y="25" text-anchor="middle" class="mono" font-size="14" fill="#8b949e">suhaib@kali: ~/red-team</text>
+
+    <!-- corner hex noise -->
+    <text x="1180" y="66" text-anchor="end" class="mono dim">0x53 0x55 0x48 0x41 0x49 0x42</text>
+    <text x="1180" y="300" text-anchor="end" class="mono dim">[ AMMAN, JO ] :: 31.95N 35.91E</text>
+    <text x="24" y="300" class="mono dim">CRTP · CRTA · AD-RTS · CAP · CNSP</text>
+
+    <!-- prompt line -->
+    <g class="typed">
+      <text x="600" y="98" text-anchor="middle" class="mono cmd">root@bracken:~# whoami</text>
+    </g>
+
+    <!-- glitch name -->
+    <g class="mono name" text-anchor="middle">
+      <text x="600" y="190" class="g1">SUHAIB TELFAH</text>
+      <text x="600" y="190" class="g2">SUHAIB TELFAH</text>
+      <text x="600" y="190" class="main">SUHAIB TELFAH</text>
+    </g>
+
+    <g class="fade">
+      <text x="600" y="238" text-anchor="middle" class="mono sub">Penetration Tester  ·  Red Teamer  ·  CTF Player &amp; Author<tspan fill="#9FEF00" class="cursor"> █</tspan></text>
+    </g>
+
+    <rect class="scanline" x="0" y="0" width="1200" height="60" fill="url(#scan)"/>
+  </g>
+  <rect x="1" y="1" width="1198" height="318" rx="18" fill="none" stroke="#9FEF00" stroke-opacity=".35"/>
+</svg>

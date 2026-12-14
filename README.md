@@ -81,8 +81,6 @@
 <a href="https://tryhackme.com/p/SuhaibK4l1"><img src="https://img.shields.io/badge/THM-SuhaibK4l1-C11111?style=for-the-badge&logo=tryhackme&logoColor=white&labelColor=212C42"/></a>
 <img src="https://img.shields.io/badge/Immersive_Labs-1B1B3A?style=for-the-badge&logo=hackaday&logoColor=white"/>
 
-<br/><br/>
-
 <a href="https://app.hackthebox.com/users/1788352"><img src="https://www.hackthebox.com/badge/image/1788352" alt="Hack The Box rank" height="50"/></a>
 
 **Code**

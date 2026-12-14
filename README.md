@@ -23,10 +23,10 @@
   "name"      : "Suhaib Telfah",
   "role"      : "Penetration Tester / Red Teamer",
   "location"  : "Amman, Jordan 🇯🇴",
-  "team"      : ["Bracken", "R4BB!T$", "Silent Hill"],
+  "team"      : ["Bracken","Jordansec","R4BB!T$"],
   "focus"     : ["Active Directory", "Web AppSec", "Cryptography", "CTFs"],
   "currently" : "Manager & CTF Writer @ Bracken",
-  "studying"  : "Jadara University",
+  "University"  : "Jadara University",
   "fun_fact"  : "I write CTF challenges that make people suffer 😈"
 }
 ```

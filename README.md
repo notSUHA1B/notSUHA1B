@@ -7,6 +7,8 @@
 <br/>
 
 <a href="https://www.linkedin.com/in/suhaibtelfah/"><img src="https://img.shields.io/badge/LinkedIn-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white" alt="LinkedIn"/></a>
+<a href="https://app.hackthebox.com/users/1788352"><img src="https://img.shields.io/badge/Hack_The_Box-111927?style=for-the-badge&logo=hackthebox&logoColor=9FEF00" alt="Hack The Box"/></a>
+<a href="https://tryhackme.com/p/SuhaibK4l1"><img src="https://img.shields.io/badge/TryHackMe-212C42?style=for-the-badge&logo=tryhackme&logoColor=white" alt="TryHackMe"/></a>
 <a href="https://github.com/notSUHA1B/CTF-Writeups"><img src="https://img.shields.io/badge/CTF_Writeups-0d1117?style=for-the-badge&logo=gitbook&logoColor=9FEF00" alt="CTF Writeups"/></a>
 <img src="https://komarev.com/ghpvc/?username=notSUHA1B&label=PROFILE+VIEWS&color=9FEF00&style=for-the-badge" alt="Profile views"/>
 
@@ -75,9 +77,13 @@
 
 **Training Grounds**
 
-<img src="https://img.shields.io/badge/Hack_The_Box-111927?style=for-the-badge&logo=hackthebox&logoColor=9FEF00"/>
-<img src="https://img.shields.io/badge/TryHackMe-212C42?style=for-the-badge&logo=tryhackme&logoColor=white"/>
+<a href="https://app.hackthebox.com/users/1788352"><img src="https://img.shields.io/badge/HTB-notSUHAIB-9FEF00?style=for-the-badge&logo=hackthebox&logoColor=9FEF00&labelColor=111927"/></a>
+<a href="https://tryhackme.com/p/SuhaibK4l1"><img src="https://img.shields.io/badge/THM-SuhaibK4l1-C11111?style=for-the-badge&logo=tryhackme&logoColor=white&labelColor=212C42"/></a>
 <img src="https://img.shields.io/badge/Immersive_Labs-1B1B3A?style=for-the-badge&logo=hackaday&logoColor=white"/>
+
+<br/><br/>
+
+<a href="https://app.hackthebox.com/users/1788352"><img src="https://www.hackthebox.com/badge/image/1788352" alt="Hack The Box rank" height="50"/></a>
 
 **Code**
 

@@ -11,6 +11,8 @@
 
 </div>
 
+<img src="https://raw.githubusercontent.com/notSUHA1B/notSUHA1B/output/achievements.svg" width="100%" alt="achievements — 1st at CatCTF, 5th at BSides Amman, 9th at MetaCTF, 7 certifications, CTF author, HTB Pro Hacker, CBJ AI Hackathon, IEEE Vice Chair"/>
+
 <img src="https://raw.githubusercontent.com/notSUHA1B/notSUHA1B/output/about.svg" width="100%" alt="about — git log of my journey: certifications, CTF results and roles"/>
 
 <img src="https://raw.githubusercontent.com/notSUHA1B/notSUHA1B/output/stack.svg" width="100%" alt="stack — Kali, Burp Suite, Metasploit, BloodHound, Nmap, Wireshark, Python and more"/>

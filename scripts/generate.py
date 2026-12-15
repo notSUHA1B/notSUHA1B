@@ -6,6 +6,7 @@ Set GH_PAT (a token that can read private repos) to include private languages;
 otherwise GITHUB_TOKEN is used and only public data is counted.
 """
 import datetime as dt
+import bisect
 import hashlib
 import json
 import os
@@ -57,15 +58,17 @@ FONT = {
     "6": "00110 01000 10000 11110 10001 10001 01110", "7": "11111 00001 00010 00100 01000 01000 01000",
     "8": "01110 10001 10001 01110 10001 10001 01110", "9": "01110 10001 10001 01111 00001 00010 01100",
     " ": "00000 00000 00000 00000 00000 00000 00000", "/": "00001 00010 00010 00100 01000 01000 10000",
-    "+": "00000 00100 00100 11111 00100 00100 00000", "-": "00000 00000 00000 11111 00000 00000 00000",
+    "+": "00000 00100 00100 11111 00100 00100 00000",
+    "n": "00000 00000 10110 11001 10001 10001 10001", "o": "00000 00000 01110 10001 10001 10001 01110",
+    "t": "01000 01000 11100 01000 01000 01001 00110", "-": "00000 00000 00000 11111 00000 00000 00000",
 }
 
 
 def glyph_cells(text):
     """(col, row) of lit cells for text, 1 blank column between letters."""
     cells, x = [], 0
-    for ch in text.upper():
-        rows = FONT.get(ch, FONT[" "]).split()
+    for ch in text:
+        rows = (FONT.get(ch) or FONT.get(ch.upper(), FONT[" "])).split()
         for r, row in enumerate(rows):
             for c, bit in enumerate(row):
                 if bit == "1":
@@ -178,44 +181,59 @@ def fetch_data():
 def build_hero():
     h = 340
     random.seed(7)
-    # portrait made of squares
-    n, cell, ox, oy = 56, 5.5, 18, 16
+    # portrait made of squares: tones are ranked within the face so features stay readable
+    n, cell, ox, oy = 48, 308 / 48, 18, 16
     img = Image.open(ASSETS / "portrait-source.webp").convert("RGB")
     w0 = img.size[0]
-    box = (int(w0 * .17), int(w0 * .07), int(w0 * .83), int(w0 * .73))
-    img = img.crop(box).filter(ImageFilter.UnsharpMask(6, 160, 2)).resize((n, n), Image.BOX)
+    box = (int(w0 * .2), int(w0 * .08), int(w0 * .8), int(w0 * .68))
+    img = img.crop(box).filter(ImageFilter.UnsharpMask(6, 150, 2)).resize((n, n), Image.LANCZOS)
     px = img.load()
-    ramp = ["#460e14", "#8c1420", "#d2222e", RED, RED_HI]
-    rects = []
+    lum = {}
     for y in range(n):
         for x in range(n):
             r, g, b = px[x, y]
-            lum = r * .3 + g * .59 + b * .11
-            if lum < 17 or (lum < 28 and r - g > 12):  # dark, red-tinted backdrop
-                col = OFF
-            else:
-                t = min(1, max(0, (lum - 17) / 208)) ** 1.45
+            v = r * .3 + g * .59 + b * .11
+            if not (v < 17 or (v < 28 and r - g > 12)):  # skip the dark, red-tinted backdrop
+                lum[x, y] = v
+    for (x, y) in list(lum):  # drop stray specks
+        if sum((x + dx, y + dy) in lum for dx in (-1, 0, 1) for dy in (-1, 0, 1)) <= 2:
+            del lum[x, y]
+    order = sorted(lum.values())
+    ramp = ["#460c14", "#8c1420", "#d6222e", "#ff4642", "#ffd6ce"]
+    rects = []
+    for y in range(n):
+        for x in range(n):
+            if (x, y) in lum:
+                t = (bisect.bisect_left(order, lum[x, y]) / len(order)) ** 1.1
                 i = min(3, int(t * 4))
                 col = mix(ramp[i], ramp[i + 1], t * 4 - i)
+            else:
+                col = OFF
             dist = ((x - n / 2) ** 2 + (y - n / 2.4) ** 2) ** .5
-            d = min(39, int(dist / 1.4 + random.random() * 7))
-            rects.append(f'<rect x="{ox + x * cell:.1f}" y="{oy + y * cell:.1f}" width="4.6" height="4.6" '
-                         f'fill="{col}" class="p d{d}"/>')
+            d = min(39, int(dist / 1.2 + random.random() * 6))
+            rects.append(f'<rect x="{ox + x * cell:.1f}" y="{oy + y * cell:.1f}" width="{cell - 1:.1f}" '
+                         f'height="{cell - 1:.1f}" fill="{col}" class="p d{d}"/>')
     portrait = "".join(rects)
 
-    # LED name board
-    name, lc = "SUHAIB", 13
-    cells, cols = glyph_cells(name)
-    bx, by, bcols, brows = 368, 30, cols + 2, 9
+    # LED nickname board: "not" glows dimmer than "SUHA1B"
+    name, lc = USER, 9.3
+    lit, x0 = {}, 1
+    for i, ch in enumerate(name):
+        rows = (FONT.get(ch) or FONT.get(ch.upper(), FONT[" "])).split()
+        dim = ch.islower()
+        for r, row in enumerate(rows):
+            for c, bit in enumerate(row):
+                if bit == "1":
+                    lit[x0 + c, r + 1] = RAMP[3] if dim else RED
+        x0 += 6
+    bx, by, bcols, brows = 368, 48, x0, 9
     board = []
-    lit = {(c + 1, r + 1) for c, r in cells}
     for r in range(brows):
         for c in range(bcols):
             x, y = bx + c * lc, by + r * lc
-            if (c, r) in lit:
-                board.append(f'<rect x="{x}" y="{y}" width="{lc - 2}" height="{lc - 2}" fill="{RED}" class="p e{min(c, 39)}"/>')
-            else:
-                board.append(f'<rect x="{x}" y="{y}" width="{lc - 2}" height="{lc - 2}" fill="{OFF}"/>')
+            col = lit.get((c, r))
+            cls = f' class="p e{min(c // 2, 39)}"' if col else ""
+            board.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{lc - 1.6:.1f}" height="{lc - 1.6:.1f}" fill="{col or OFF}"{cls}/>')
     board_w = bcols * lc
 
     tx = bx + 2
@@ -493,10 +511,75 @@ def build_buttons():
         write(f"btn-{key}.svg", out)
 
 
+# ---------------------------------------------------------------- 8. achievements
+ICONS = {
+    "trophy": ["..XXXXXX..", "XXXXXXXXXX", "X.XXXXXX.X", "X.XXXXXX.X", ".XXXXXXXX.",
+               "..XXXXXX..", "...XXXX...", "....XX....", "...XXXX...", "..XXXXXX.."],
+    "medal":  ["XX......XX", ".XX....XX.", "..XX..XX..", "...XXXX...", "..XXXXXX..",
+               ".XXXXXXXX.", ".XXX..XXX.", ".XXXXXXXX.", "..XXXXXX..", "...XXXX..."],
+    "flag":   ["XX........", "XXXXXXXX..", "XXXXXXXXX.", "XXXXXXXX..", "XXXXXXX...",
+               "XXXXXXXX..", "XX........", "XX........", "XX........", "XXXX......"],
+    "shield": [".XXXXXXXX.", "XXXXXXXXXX", "XXXXXXXXXX", "XXXX..XXXX", "XXXX..XXXX",
+               "XXXXX.XXXX", ".XXXXXXXX.", "..XXXXXX..", "...XXXX...", "....XX...."],
+    "pen":    ["........XX", ".......XXX", "......XXX.", ".....XXX..", "....XXX...",
+               "...XXX....", "..XXX.....", ".XXX......", "XX........", "X........."],
+    "skull":  ["..XXXXXX..", ".XXXXXXXX.", "XXXXXXXXXX", "XX..XX..XX", "XX..XX..XX",
+               "XXXXXXXXXX", ".XXX..XXX.", "..XXXXXX..", "..X.XX.X..", "..XXXXXX.."],
+    "robot":  ["....XX....", "....XX....", ".XXXXXXXX.", "X........X", "X.XX..XX.X",
+               "X.XX..XX.X", "X........X", "X..XXXX..X", "X........X", ".XXXXXXXX."],
+    "bolt":   [".....XXX..", "....XXX...", "...XXX....", "..XXXXXXX.", ".XXXXXXX..",
+               "....XXX...", "...XXX....", "..XXX.....", ".XX.......", "X........."],
+}
+ACHIEVEMENTS = [
+    ("trophy", "1ST", "1st place · CatCTF", "Silent Hill · 5746 pts", "LEGENDARY"),
+    ("medal", "TOP5", "5th · BSides Amman", "Treasure Hunt · R4BB!T$", "EPIC"),
+    ("flag", "TOP10", "9th of 50 · MetaCTF", "2026 qualifiers · PSUT", "RARE"),
+    ("shield", "X7", "7 certifications", "CRTP · CRTA · AD-RTS · CAP", "EPIC"),
+    ("pen", "X4", "CTF challenge author", "4 CTFs incl. OVERPASS 2026", "EPIC"),
+    ("skull", "PRO", "Pro Hacker", "HTB · ProLab Puppet", "RARE"),
+    ("robot", "AI", "CBJ AI Hackathon", "AI x security vs. fraud", "RARE"),
+    ("bolt", "LEAD", "IEEE Vice Chair", "Tech Lead · ran JUCTF v2", "RARE"),
+]
+RARITY = {"LEGENDARY": "#ffd6ce", "EPIC": "#ff4642", "RARE": "#d6222e"}
+
+
+def build_achievements():
+    per, gap, top = 4, 12, 56
+    tw = (W - 48 - (per - 1) * gap) / per
+    th = 132
+    rows = (len(ACHIEVEMENTS) + per - 1) // per
+    h = top + rows * (th + gap) + 8
+    unlocked = len(ACHIEVEMENTS)
+    body = [header(24, 34, "achievements", f"cat ~/.trophies   [{unlocked}/{unlocked} unlocked]")]
+    for i, (icon, tier, title, sub, rarity) in enumerate(ACHIEVEMENTS):
+        r, c = divmod(i, per)
+        x, y = 24 + c * (tw + gap), top + r * (th + gap)
+        rc = RARITY[rarity]
+        g = [f'<rect x="{x}" y="{y}" width="{tw:.1f}" height="{th}" rx="6" fill="#11161d" stroke="{BORDER}"/>',
+             f'<rect x="{x}" y="{y}" width="3" height="{th}" rx="1.5" fill="{rc}"/>']
+        ic, iy, ix = 4, y + 16, x + 18
+        for rr, row in enumerate(ICONS[icon]):  # LED icon: lit cells fade bright -> deep red top to bottom
+            for cc, ch in enumerate(row):
+                col = mix(RED_HI if rarity == "LEGENDARY" else RED, RAMP[2], rr / 9) if ch == "X" else OFF
+                g.append(f'<rect x="{ix + cc * ic}" y="{iy + rr * ic}" width="{ic - .8}" height="{ic - .8}" fill="{col}"/>')
+        tw_px = pixel_width(tier, 2.6)
+        g.append(pixel_text(tier, x + tw - 16 - tw_px, y + 18, 2.6, rc))
+        g.append(f'<text x="{x + tw - 16}" y="{y + 52}" font-size="9.5" fill="{MUTED}" text-anchor="end" letter-spacing="1">{rarity}</text>')
+        g.append(f'<text x="{x + 18}" y="{y + 84}" font-size="13" font-weight="700" fill="{TEXT}">{escape(title)}</text>')
+        g.append(f'<text x="{x + 18}" y="{y + 104}" font-size="11" fill="{MUTED}">{escape(sub)}</text>')
+        for k in range(10):  # xp bar: full, it's unlocked
+            g.append(f'<rect x="{x + 18 + k * 9}" y="{y + 116}" width="7" height="4" fill="{rc if k < 10 else OFF}" class="p x{k}"/>')
+        body.append(f'<g class="p a{i}">' + "".join(g) + "</g>")
+    css = "".join(f".a{i}{{animation-delay:{.2 + i * .14:.2f}s}}" for i in range(len(ACHIEVEMENTS)))
+    css += "".join(f".x{k}{{animation-delay:{1.4 + k * .08:.2f}s}}" for k in range(10))
+    write("achievements.svg", svg(W, h, "".join(body), css, "achievements"))
+
+
 def main():
     print(f"building cards for {USER} (token: {'yes' if TOKEN else 'no'})")
     data = fetch_data()
     build_hero()
+    build_achievements()
     build_about()
     build_stack()
     build_stats(data)

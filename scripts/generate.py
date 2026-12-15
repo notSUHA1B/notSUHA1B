@@ -181,36 +181,34 @@ def fetch_data():
 def build_hero():
     h = 340
     random.seed(7)
-    # portrait made of squares: tones are ranked within the face so features stay readable
-    n, cell, ox, oy = 48, 308 / 48, 18, 16
-    img = Image.open(ASSETS / "portrait-source.webp").convert("RGB")
-    w0 = img.size[0]
-    box = (int(w0 * .2), int(w0 * .08), int(w0 * .8), int(w0 * .68))
-    img = img.crop(box).filter(ImageFilter.UnsharpMask(6, 150, 2)).resize((n, n), Image.LANCZOS)
-    px = img.load()
-    lum = {}
+    # portrait made of squares. The source is a cut-out (transparent background);
+    # skin/hair and the shirt are toned separately so the face stays the brightest part.
+    n, cell, ox, oy = 52, 308 / 52, 18, 16
+    src = Image.open(ASSETS / "portrait-source.png").convert("RGBA")
+    rgb = src.convert("RGB").filter(ImageFilter.UnsharpMask(5, 140, 2)).resize((n, n), Image.LANCZOS)
+    alpha = src.getchannel("A").resize((n, n), Image.BOX)
+    skin, shirt = {}, {}
     for y in range(n):
         for x in range(n):
-            r, g, b = px[x, y]
-            v = r * .3 + g * .59 + b * .11
-            if not (v < 17 or (v < 28 and r - g > 12)):  # skip the dark, red-tinted backdrop
-                lum[x, y] = v
-    for (x, y) in list(lum):  # drop stray specks
-        if sum((x + dx, y + dy) in lum for dx in (-1, 0, 1) for dy in (-1, 0, 1)) <= 2:
-            del lum[x, y]
-    order = sorted(lum.values())
+            if alpha.getpixel((x, y)) > 110:
+                r, g, b = rgb.getpixel((x, y))
+                v = r * .3 + g * .59 + b * .11
+                (shirt if (b >= r - 4 and v > 120) else skin)[x, y] = v
+    s_order, h_order = sorted(skin.values()) or [0], sorted(shirt.values()) or [0]
     ramp = ["#460c14", "#8c1420", "#d6222e", "#ff4642", "#ffd6ce"]
     rects = []
     for y in range(n):
         for x in range(n):
-            if (x, y) in lum:
-                t = (bisect.bisect_left(order, lum[x, y]) / len(order)) ** 1.1
+            if (x, y) in skin:
+                t = (bisect.bisect_left(s_order, skin[x, y]) / len(s_order)) ** .9
                 i = min(3, int(t * 4))
                 col = mix(ramp[i], ramp[i + 1], t * 4 - i)
+            elif (x, y) in shirt:
+                col = mix(ramp[0], ramp[2], .9 * bisect.bisect_left(h_order, shirt[x, y]) / len(h_order))
             else:
                 col = OFF
             dist = ((x - n / 2) ** 2 + (y - n / 2.4) ** 2) ** .5
-            d = min(39, int(dist / 1.2 + random.random() * 6))
+            d = min(39, int(dist / 1.3 + random.random() * 6))
             rects.append(f'<rect x="{ox + x * cell:.1f}" y="{oy + y * cell:.1f}" width="{cell - 1:.1f}" '
                          f'height="{cell - 1:.1f}" fill="{col}" class="p d{d}"/>')
     portrait = "".join(rects)

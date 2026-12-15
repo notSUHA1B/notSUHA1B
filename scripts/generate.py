@@ -184,7 +184,7 @@ def build_hero():
     # portrait made of squares. The source is a cut-out (transparent background).
     # Local contrast is boosted (lum + k*(lum - blurred lum)) so the eyes, brows and mustache read clearly
     # despite harsh sunlight; skin/hair and shirt are toned separately so the face stays the brightest part.
-    n, cell, ox, oy = 64, 308 / 64, 18, 16
+    n, cell, ox, oy = 96, 308 / 96, 18, 16
     src = Image.open(ASSETS / "portrait-source.png").convert("RGBA").crop((80, 30, 460, 410))
     gray = src.convert("L")
     blur = gray.filter(ImageFilter.GaussianBlur(10))
@@ -217,9 +217,9 @@ def build_hero():
             else:
                 col = OFF
             dist = ((x - n / 2) ** 2 + (y - n / 2.4) ** 2) ** .5
-            d = min(39, int(dist / 1.6 + random.random() * 6))
-            rects.append(f'<rect x="{ox + x * cell:.1f}" y="{oy + y * cell:.1f}" width="{cell - .6:.1f}" '
-                         f'height="{cell - .6:.1f}" fill="{col}" class="p d{d}"/>')
+            d = min(39, int(dist / 2.4 + random.random() * 6))
+            rects.append(f'<rect x="{ox + x * cell:.1f}" y="{oy + y * cell:.1f}" width="{cell - .5:.1f}" '
+                         f'height="{cell - .5:.1f}" fill="{col}" class="p d{d}"/>')
     portrait = "".join(rects)
 
     # LED nickname board: "not" glows dimmer than "SUHA1B"

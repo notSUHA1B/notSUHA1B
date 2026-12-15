@@ -184,7 +184,7 @@ def build_hero():
     # portrait made of squares. The source is a cut-out (transparent background).
     # Local contrast is boosted (lum + k*(lum - blurred lum)) so the eyes, brows and mustache read clearly
     # despite harsh sunlight; skin/hair and shirt are toned separately so the face stays the brightest part.
-    n, cell, ox, oy = 96, 308 / 96, 18, 16
+    n, cell, ox, oy = 96, 224 / 96, 24, 58
     src = Image.open(ASSETS / "portrait-source.png").convert("RGBA").crop((80, 30, 460, 410))
     gray = src.convert("L")
     blur = gray.filter(ImageFilter.GaussianBlur(10))
@@ -233,7 +233,7 @@ def build_hero():
                 if bit == "1":
                     lit[x0 + c, r + 1] = RAMP[3] if dim else RED
         x0 += 6
-    bx, by, bcols, brows = 368, 48, x0, 9
+    bx, by, bcols, brows = 308, 48, x0, 9
     board = []
     for r in range(brows):
         for c in range(bcols):

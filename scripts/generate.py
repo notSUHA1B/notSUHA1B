@@ -181,21 +181,30 @@ def fetch_data():
 def build_hero():
     h = 340
     random.seed(7)
-    # portrait made of squares. The source is a cut-out (transparent background);
-    # skin/hair and the shirt are toned separately so the face stays the brightest part.
-    n, cell, ox, oy = 52, 308 / 52, 18, 16
-    src = Image.open(ASSETS / "portrait-source.png").convert("RGBA")
-    rgb = src.convert("RGB").filter(ImageFilter.UnsharpMask(5, 140, 2)).resize((n, n), Image.LANCZOS)
+    # portrait made of squares. The source is a cut-out (transparent background).
+    # Local contrast is boosted (lum + k*(lum - blurred lum)) so the eyes, brows and mustache read clearly
+    # despite harsh sunlight; skin/hair and shirt are toned separately so the face stays the brightest part.
+    n, cell, ox, oy = 64, 308 / 64, 18, 16
+    src = Image.open(ASSETS / "portrait-source.png").convert("RGBA").crop((80, 30, 460, 410))
+    gray = src.convert("L")
+    blur = gray.filter(ImageFilter.GaussianBlur(10))
+    adj = Image.new("F", gray.size)
+    ap, gp, bp = adj.load(), gray.load(), blur.load()
+    for yy in range(gray.size[1]):
+        for xx in range(gray.size[0]):
+            ap[xx, yy] = gp[xx, yy] + 2.2 * (gp[xx, yy] - bp[xx, yy])
+    adj = adj.resize((n, n), Image.LANCZOS)
+    rgb = src.convert("RGB").resize((n, n), Image.LANCZOS)
     alpha = src.getchannel("A").resize((n, n), Image.BOX)
     skin, shirt = {}, {}
     for y in range(n):
         for x in range(n):
             if alpha.getpixel((x, y)) > 110:
                 r, g, b = rgb.getpixel((x, y))
-                v = r * .3 + g * .59 + b * .11
-                (shirt if (b >= r - 4 and v > 120) else skin)[x, y] = v
+                v0 = r * .3 + g * .59 + b * .11
+                (shirt if (b >= r - 4 and v0 > 120) else skin)[x, y] = adj.getpixel((x, y))
     s_order, h_order = sorted(skin.values()) or [0], sorted(shirt.values()) or [0]
-    ramp = ["#460c14", "#8c1420", "#d6222e", "#ff4642", "#ffd6ce"]
+    ramp = ["#3c0a12", "#821e1e", "#d6222e", "#ff4c46", "#ffe2da"]
     rects = []
     for y in range(n):
         for x in range(n):
@@ -204,13 +213,13 @@ def build_hero():
                 i = min(3, int(t * 4))
                 col = mix(ramp[i], ramp[i + 1], t * 4 - i)
             elif (x, y) in shirt:
-                col = mix(ramp[0], ramp[2], .9 * bisect.bisect_left(h_order, shirt[x, y]) / len(h_order))
+                col = mix(ramp[0], ramp[2], .85 * bisect.bisect_left(h_order, shirt[x, y]) / len(h_order))
             else:
                 col = OFF
             dist = ((x - n / 2) ** 2 + (y - n / 2.4) ** 2) ** .5
-            d = min(39, int(dist / 1.3 + random.random() * 6))
-            rects.append(f'<rect x="{ox + x * cell:.1f}" y="{oy + y * cell:.1f}" width="{cell - 1:.1f}" '
-                         f'height="{cell - 1:.1f}" fill="{col}" class="p d{d}"/>')
+            d = min(39, int(dist / 1.6 + random.random() * 6))
+            rects.append(f'<rect x="{ox + x * cell:.1f}" y="{oy + y * cell:.1f}" width="{cell - .6:.1f}" '
+                         f'height="{cell - .6:.1f}" fill="{col}" class="p d{d}"/>')
     portrait = "".join(rects)
 
     # LED nickname board: "not" glows dimmer than "SUHA1B"

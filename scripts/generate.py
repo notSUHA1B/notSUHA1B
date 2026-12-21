@@ -98,10 +98,12 @@ text{{font-family:{MONO};}}
 @keyframes slide{{from{{opacity:0;transform:translateX(-10px)}}to{{opacity:1;transform:none}}}}
 @keyframes flick{{0%,100%{{opacity:1}}50%{{opacity:.35}}}}
 .blink{{animation:flick 1.1s steps(1) infinite;}}
-@media (prefers-reduced-motion: reduce){{.p,.s{{animation:none;opacity:1}}.blink{{animation:none}}}}
+.u{{opacity:1;animation:vanish .45s ease-out forwards;}}
+@keyframes vanish{{from{{opacity:1}}to{{opacity:0}}}}
+@media (prefers-reduced-motion: reduce){{.p,.s{{animation:none;opacity:1}}.u{{animation:none;opacity:0}}.blink{{animation:none}}}}
 """
 if os.environ.get("STATIC"):  # local previews: show the final frame
-    BASE_CSS += ".p,.s{animation:none!important;opacity:1!important}"
+    BASE_CSS += ".p,.s{animation:none!important;opacity:1!important}.u{animation:none!important;opacity:0!important}"
 
 
 def delay_css(n, step, prefix="d"):
@@ -181,45 +183,27 @@ def fetch_data():
 def build_hero():
     h = 340
     random.seed(7)
-    # portrait made of squares. The source is a cut-out (transparent background).
-    # Local contrast is boosted (lum + k*(lum - blurred lum)) so the eyes, brows and mustache read clearly
-    # despite harsh sunlight; skin/hair and shirt are toned separately so the face stays the brightest part.
-    n, cell, ox, oy = 96, 224 / 96, 24, 58
-    src = Image.open(ASSETS / "portrait-source.png").convert("RGBA").crop((80, 30, 460, 410))
-    gray = src.convert("L")
-    blur = gray.filter(ImageFilter.GaussianBlur(10))
-    adj = Image.new("F", gray.size)
-    ap, gp, bp = adj.load(), gray.load(), blur.load()
-    for yy in range(gray.size[1]):
-        for xx in range(gray.size[0]):
-            ap[xx, yy] = gp[xx, yy] + 2.2 * (gp[xx, yy] - bp[xx, yy])
-    adj = adj.resize((n, n), Image.LANCZOS)
-    rgb = src.convert("RGB").resize((n, n), Image.LANCZOS)
-    alpha = src.getchannel("A").resize((n, n), Image.BOX)
-    skin, shirt = {}, {}
-    for y in range(n):
-        for x in range(n):
-            if alpha.getpixel((x, y)) > 110:
-                r, g, b = rgb.getpixel((x, y))
-                v0 = r * .3 + g * .59 + b * .11
-                (shirt if (b >= r - 4 and v0 > 120) else skin)[x, y] = adj.getpixel((x, y))
-    s_order, h_order = sorted(skin.values()) or [0], sorted(shirt.values()) or [0]
-    ramp = ["#3c0a12", "#821e1e", "#d6222e", "#ff4c46", "#ffe2da"]
-    rects = []
-    for y in range(n):
-        for x in range(n):
-            if (x, y) in skin:
-                t = (bisect.bisect_left(s_order, skin[x, y]) / len(s_order)) ** .9
-                i = min(3, int(t * 4))
-                col = mix(ramp[i], ramp[i + 1], t * 4 - i)
-            elif (x, y) in shirt:
-                col = mix(ramp[0], ramp[2], .85 * bisect.bisect_left(h_order, shirt[x, y]) / len(h_order))
-            else:
-                col = OFF
-            dist = ((x - n / 2) ** 2 + (y - n / 2.4) ** 2) ** .5
-            d = min(39, int(dist / 2.4 + random.random() * 6))
-            rects.append(f'<rect x="{ox + x * cell:.1f}" y="{oy + y * cell:.1f}" width="{cell - .5:.1f}" '
-                         f'height="{cell - .5:.1f}" fill="{col}" class="p d{d}"/>')
+    # The profile photo, shown whole (no cropping), revealed by a grid of squares that dissolve away.
+    import base64, io
+    ph = Image.open(ASSETS / "profile.jpg").convert("RGB")
+    buf = io.BytesIO()
+    ph.save(buf, "JPEG", quality=86)
+    b64 = base64.b64encode(buf.getvalue()).decode()
+    size, ox, oy, g = 256, 24, 42, 16
+    cell = size / g
+    rects = [
+        '<defs><clipPath id="ph"><rect x="%d" y="%d" width="%d" height="%d" rx="10"/></clipPath></defs>' % (ox, oy, size, size),
+        f'<image href="data:image/jpeg;base64,{b64}" x="{ox}" y="{oy}" width="{size}" height="{size}" '
+        f'preserveAspectRatio="xMidYMid slice" clip-path="url(#ph)"/>',
+    ]
+    for y in range(g):
+        for x in range(g):
+            dist = ((x - g / 2 + .5) ** 2 + (y - g / 2.4) ** 2) ** .5
+            d = min(39, int(dist * 2.2 + random.random() * 6))
+            rects.append(f'<rect x="{ox + x * cell:.1f}" y="{oy + y * cell:.1f}" width="{cell + .3:.1f}" '
+                         f'height="{cell + .3:.1f}" fill="{PANEL}" class="u d{d}"/>')
+    rects.append(f'<rect x="{ox + .5}" y="{oy + .5}" width="{size - 1}" height="{size - 1}" rx="10" fill="none" '
+                 f'stroke="{RAMP[2]}" stroke-width="1.5"/>')
     portrait = "".join(rects)
 
     # LED nickname board: "not" glows dimmer than "SUHA1B"

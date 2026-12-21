@@ -183,27 +183,31 @@ def fetch_data():
 def build_hero():
     h = 340
     random.seed(7)
-    # The profile photo, shown whole (no cropping), revealed by a grid of squares that dissolve away.
-    import base64, io
+    # The profile photo, whole (no cropping), drawn as a grid of red squares. Local contrast is boosted
+    # (lum + k*(lum - blurred lum)) so the eyes, brows, mustache and teeth read clearly.
+    n, size, ox, oy = 128, 256, 24, 42
+    cell = size / n
     ph = Image.open(ASSETS / "profile.jpg").convert("RGB")
-    buf = io.BytesIO()
-    ph.save(buf, "JPEG", quality=86)
-    b64 = base64.b64encode(buf.getvalue()).decode()
-    size, ox, oy, g = 256, 24, 42, 16
-    cell = size / g
-    rects = [
-        '<defs><clipPath id="ph"><rect x="%d" y="%d" width="%d" height="%d" rx="10"/></clipPath></defs>' % (ox, oy, size, size),
-        f'<image href="data:image/jpeg;base64,{b64}" x="{ox}" y="{oy}" width="{size}" height="{size}" '
-        f'preserveAspectRatio="xMidYMid slice" clip-path="url(#ph)"/>',
-    ]
-    for y in range(g):
-        for x in range(g):
-            dist = ((x - g / 2 + .5) ** 2 + (y - g / 2.4) ** 2) ** .5
-            d = min(39, int(dist * 2.2 + random.random() * 6))
-            rects.append(f'<rect x="{ox + x * cell:.1f}" y="{oy + y * cell:.1f}" width="{cell + .3:.1f}" '
-                         f'height="{cell + .3:.1f}" fill="{PANEL}" class="u d{d}"/>')
-    rects.append(f'<rect x="{ox + .5}" y="{oy + .5}" width="{size - 1}" height="{size - 1}" rx="10" fill="none" '
-                 f'stroke="{RAMP[2]}" stroke-width="1.5"/>')
+    gray = ph.convert("L")
+    blur = gray.filter(ImageFilter.GaussianBlur(14))
+    adj = Image.new("F", gray.size)
+    ap, gp, bp = adj.load(), gray.load(), blur.load()
+    for yy in range(gray.size[1]):
+        for xx in range(gray.size[0]):
+            ap[xx, yy] = gp[xx, yy] + 1.6 * (gp[xx, yy] - bp[xx, yy])
+    adj = adj.resize((n, n), Image.LANCZOS)
+    vals = sorted(adj.getpixel((x, y)) for y in range(n) for x in range(n))
+    lo, hi = vals[int(len(vals) * .04)], vals[int(len(vals) * .985)]
+    ramp = ["#12060a", "#3c0a12", "#7a1420", "#c41f2b", "#ff4640", "#ffd9cf"]
+    rects = []
+    for y in range(n):
+        for x in range(n):
+            t = max(0.0, min(1.0, (adj.getpixel((x, y)) - lo) / (hi - lo))) ** 1.3
+            i = min(len(ramp) - 2, int(t * (len(ramp) - 1)))
+            col = mix(ramp[i], ramp[i + 1], t * (len(ramp) - 1) - i)
+            dist = ((x - n / 2) ** 2 + (y - n / 2.4) ** 2) ** .5
+            d = min(39, int(dist / 3.2 + random.random() * 6))
+            rects.append(f'<rect x="{ox + x * 2}" y="{oy + y * 2}" width="1.8" height="1.8" fill="{col}" class="p d{d}"/>')
     portrait = "".join(rects)
 
     # LED nickname board: "not" glows dimmer than "SUHA1B"

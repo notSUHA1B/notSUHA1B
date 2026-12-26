@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="50" viewBox="0 0 900 50" role="img"><title>projects</title><style>
+text{font-family:'JetBrains Mono','SF Mono',Menlo,Consolas,'DejaVu Sans Mono','Liberation Mono',monospace;}
+.p{opacity:0;animation:pop .45s ease-out forwards;}
+.s{opacity:0;animation:slide .5s ease-out forwards;}
+@keyframes pop{0%{opacity:0}60%{opacity:1}100%{opacity:1}}
+@keyframes slide{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
+@keyframes flick{0%,100%{opacity:1}50%{opacity:.35}}
+.blink{animation:flick 1.1s steps(1) infinite;}
+.u{opacity:1;animation:vanish .45s ease-out forwards;}
+@keyframes vanish{from{opacity:1}to{opacity:0}}
+@media (prefers-reduced-motion: reduce){.p,.s{animation:none;opacity:1}.u{animation:none;opacity:0}.blink{animation:none}}
+</style><rect width="900" height="50" rx="12" fill="#0d1117"/><rect x=".5" y=".5" width="899" height="49" rx="12" fill="none" stroke="#21262d"/><rect x="24" y="22" width="10" height="10" fill="#ff3b3b"/><text x="42" y="32" fill="#e6edf3" font-size="15" font-weight="700">projects</text><text x="127.6" y="32" fill="#8b949e" font-size="13">gh repo list --pinned</text></svg>
